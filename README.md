@@ -5,9 +5,9 @@ A deterministic Node.js solver for make.fun's
 
 The solver uses the vendored MIT-licensed min2phase.js implementation. It
 spends a fixed search budget on every cube and never reads the clock, so
-repeated runs produce identical answers. A short first pass identifies the
-three hardest cubes, then deterministic axis-filtered searches spend the
-remaining budget where shortening a solution has the largest score impact.
+repeated runs produce identical answers. The deterministic four-stage search
+uses a fixed-budget initial solve, primary and secondary axis-filtered
+refinements, then a bounded recovery-and-tertiary refinement sweep.
 
 On the published practice set, the official local grader records 823,193
 points, all ten instances answered, and byte-identical output across both

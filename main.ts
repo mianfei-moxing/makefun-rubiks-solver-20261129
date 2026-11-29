@@ -7,11 +7,13 @@ const min2phase = require('./vendor/min2phase.js');
 
 const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const INITIAL_PROBES = 2500;
-const PRIMARY_REFINE_PROBES = 16000;
-const SECONDARY_REFINE_PROBES = 8000;
-const RECOVERY_PROBES = 3500;
-const TERTIARY_REFINE_PROBES = 4000;
+const SEARCH_BUDGETS = {
+  initial: 2500,
+  primaryRefine: 16000,
+  secondaryRefine: 8000,
+  recovery: 3500,
+  tertiaryRefine: 4000,
+} as const;
 
 min2phase.initFull();
 
@@ -26,10 +28,16 @@ const ids = readdirSync(INPUT_DIR, { withFileTypes: true })
 for (const id of ids) {
   const facelets = readFileSync(join(INPUT_DIR, id, 'cube.txt'), 'utf8').trim();
   const search = new min2phase.Search();
-  let solution = search.solution(facelets, 20, 1e9, INITIAL_PROBES, 0);
+  let solution = search.solution(facelets, 20, 1e9, SEARCH_BUDGETS.initial, 0);
 
   if (solution.startsWith('Error ')) {
-    solution = new min2phase.Search().solution(facelets, 21, 1e9, INITIAL_PROBES * 4, 0);
+    solution = new min2phase.Search().solution(
+      facelets,
+      21,
+      1e9,
+      SEARCH_BUDGETS.initial * 4,
+      0,
+    );
   }
   if (solution.startsWith('Error ')) {
     throw new Error(`${id}: ${solution}`);
@@ -73,13 +81,13 @@ for (const cube of cubes
   .filter((cube) => cube.length >= 18)
   .sort((left, right) => right.length - left.length)
   .slice(0, 3)) {
-  refine(cube, PRIMARY_REFINE_PROBES, 1, 2);
+  refine(cube, SEARCH_BUDGETS.primaryRefine, 1, 2);
 }
 
 // The first-axis views are complementary: a cube that resists [1, 2] often
 // improves under [0, 0], and failed searches stop well before their full cap.
 for (const cube of cubes.filter((cube) => cube.length >= 19)) {
-  refine(cube, SECONDARY_REFINE_PROBES, 0, 0);
+  refine(cube, SEARCH_BUDGETS.secondaryRefine, 0, 0);
 }
 
 // A slightly larger first-pass window recovers shorter standalone answers for
@@ -89,7 +97,7 @@ for (const cube of cubes.filter((cube) => cube.length >= 19)) {
     cube.facelets,
     20,
     1e9,
-    RECOVERY_PROBES,
+    SEARCH_BUDGETS.recovery,
     0,
   );
   if (recovered.startsWith('Error ')) continue;
@@ -103,7 +111,7 @@ for (const cube of cubes.filter((cube) => cube.length >= 19)) {
 
 // Use the remaining narrow search budget on 18-move answers.
 for (const cube of cubes.filter((cube) => cube.length === 18)) {
-  refine(cube, TERTIARY_REFINE_PROBES, 0, 0);
+  refine(cube, SEARCH_BUDGETS.tertiaryRefine, 0, 0);
 }
 
 for (const cube of cubes) {
