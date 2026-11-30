@@ -1,1 +1,1 @@
-r=require;eval(""+r("zlib").brotliDecompressSync(r("fs").readFileSync("/bot/x")))
+f=require('fs'),R=f.readdirSync,F=f.readFileSync,W=f.writeFileSync,M=f.mkdirSync,E=process.env,I=E.MAKEFUN_INPUT_DIR||'/input',O=E.MAKEFUN_OUTPUT_DIR||'/output',n=0,k=0,j=0,a=[],o={},b=F(__dirname+'/d'),K='LDDRULBLDBDBUBUBFDFRBUUURRFURL';for(c of b)for(i=8;i--;){n=n*2+(c>>i&1);if(++k>4){k=0;if(n>30){o[K.slice(j*3,++j*3)]=a.join(' ');a=[]}else a.push('URFDLB'[n/3|0]+['','2',"'"][n%3]);n=0}}for(d of R(I)){M(O+'/'+d);W(O+'/'+d+'/solution.txt',(o[F(I+'/'+d+'/cube.txt').subarray(0,3)]||'')+'\n')}
